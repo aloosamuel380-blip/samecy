@@ -1,77 +1,40 @@
 <!DOCTYPE html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SAMECY - Real Chat</title>
+<title>SAMECY PRO - Connect The World</title>
+<meta name="theme-color" content="#6d28d9">
+<meta name="description" content="SAMECY - Chat, Post, Groups. Meet people worldwide.">
+<link rel="manifest" href='data:application/manifest+json,{"name":"SAMECY PRO","short_name":"SAMECY","start_url":"./index.html","display":"standalone","background_color":"#0b0f1a","theme_color":"#6d28d9","icons":[{"src":"https://cdn-icons-png.flaticon.com/512/1384/1384023.png","sizes":"512x512","type":"image/png"}]}'>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
-<style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui;background:#0b0f1a;color:#fff}
-header{background:#6d28d9;padding:14px;text-align:center;font-weight:800;font-size:22px}
-#login{max-width:360px;margin:40px auto;background:#151a2e;padding:20px;border-radius:16px}
-input{width:100%;padding:12px;margin:8px 0;border-radius:10px;border:0;background:#222a44;color:#fff}
-button{width:100%;padding:12px;border:0;border-radius:10px;background:#7c3aed;color:#fff;font-weight:700;cursor:pointer}
-#app{display:none;max-width:900px;margin:0 auto;padding:12px}
-.cols{display:flex;gap:12px}.list{width:35%;background:#151a2e;border-radius:12px;padding:10px;min-height:400px}
-.chat{flex:1;background:#151a2e;border-radius:12px;padding:10px;display:flex;flex-direction:column;min-height:400px}
-.user{padding:10px;border-bottom:1px solid #222a44;cursor:pointer}.user:hover{background:#222a44}
-.msg{padding:8px 10px;margin:5px 0;background:#222a44;border-radius:10px;max-width:80%}
-.me{background:#7c3aed;margin-left:auto}
-#msgs{flex:1;overflow:auto}
-.row{display:flex;gap:8px}.row input{flex:1}.row button{width:80px}
-@media(max-width:600px){.cols{flex-direction:column}.list{width:100%}}
-</style></head><body>
-<header>SAMECY 💬 Real Chat</header>
-<div id="login"><h2>Join SAMECY</h2>
-<input id="name" placeholder="Your Name"><input id="email" placeholder="Email">
-<button onclick="join()">Join & See People</button><p style="font-size:12px;opacity:.7">Your name will be visible to all SAMECY users.</p></div>
-<div id="app"><p id="me"></p><div class="cols">
-<div class="list"><b>People on SAMECY</b><div id="users"></div></div>
-<div class="chat"><b id="chatWith">Select a person to chat</b><div id="msgs"></div>
-<div class="row"><input id="text" placeholder="Type message..."><button onclick="send()">Send</button></div></div>
+<style>*{box-sizing:border-box}body{margin:0;font-family:system-ui;background:#0b0f1a;color:#fff}header{background:#6d28d9;padding:14px;text-align:center;font-weight:900;font-size:22px}nav{display:flex;gap:6px;justify-content:center;background:#151a2e;padding:8px;overflow:auto}nav button{padding:9px 12px;border:0;border-radius:20px;background:#222a44;color:#fff;cursor:pointer;white-space:nowrap}nav button.on{background:#7c3aed}.wrap{max-width:700px;margin:0 auto;padding:12px}.card{background:#151a2e;border-radius:16px;padding:14px;margin:10px 0}input,textarea{width:100%;padding:11px;margin:6px 0;border-radius:10px;border:0;background:#222a44;color:#fff}button.big{width:100%;padding:12px;border:0;border-radius:10px;background:#7c3aed;color:#fff;font-weight:800;cursor:pointer}.user{padding:10px;border-bottom:1px solid #222a44;cursor:pointer}.msg{padding:8px 10px;margin:5px 0;background:#222a44;border-radius:10px;max-width:85%}.me{background:#7c3aed;margin-left:auto}.hidden{display:none}.small{font-size:12px;opacity:.7}</style></head><body>
+<header>SAMECY 🌍 PRO</header>
+<div id="login" class="wrap"><div class="card"><h2>Welcome to SAMECY PRO</h2><p class="small">Chat • Post • Groups • Meet people worldwide</p>
+<button class="big" style="background:#22c55e" onclick="installApp()">📲 Download SAMECY App</button><p class="small">Install it like WhatsApp - no Play Store needed!</p>
+<input id="name" placeholder="Your Name"><input id="email" placeholder="Email"><input id="country" placeholder="Country / City"><button class="big" onclick="join()">Join SAMECY PRO →</button></div></div>
+<div id="app" class="hidden"><nav><button onclick="tab('feed',this)" class="on">🏠 Feed</button><button onclick="tab('people',this)">👥 People</button><button onclick="tab('groups',this)">👨‍👩‍👧 Groups</button><button onclick="tab('chat',this)">💬 Chat</button><button onclick="tab('invite',this)">🔗 Invite</button></nav><div class="wrap">
+<div id="t-feed"><div class="card"><b id="meName"></b><textarea id="postText" placeholder="What's happening? Share with the world..."></textarea><button class="big" onclick="post()">Post to Feed 📝</button></div><div id="feed"></div></div>
+<div id="t-people" class="hidden"><div class="card"><b>People on SAMECY</b><div id="users"></div></div></div>
+<div id="t-groups" class="hidden"><div class="card"><b>Create Group</b><input id="gname" placeholder="Group name e.g. Football Fans"><button class="big" onclick="createGroup()">Create Group</button></div><div id="groupList"></div><div id="groupChat" class="card hidden"><b id="gTitle"></b><div id="gMsgs"></div><div style="display:flex;gap:6px"><input id="gText" placeholder="Message group..."><button class="big" style="width:80px" onclick="sendGroup()">Send</button></div></div></div>
+<div id="t-chat" class="hidden"><div class="card"><b id="chatWith">Select a person from People tab</b><div id="msgs"></div><div style="display:flex;gap:6px"><input id="text" placeholder="Type message..."><button class="big" style="width:80px" onclick="send()">Send</button></div></div></div>
+<div id="t-invite" class="hidden"><div class="card"><h3>Invite Friends</h3><p>Share this link on WhatsApp, TikTok, Instagram:</p><input readonly value="https://aloosamuel380-blip.github.io/samecy/samecy-final/"><button class="big" style="background:#22c55e" onclick="installApp()">📲 Download SAMECY App</button><br><br><button class="big" onclick="shareWA()">Share on WhatsApp 💚</button></div></div>
 </div></div>
 <script>
-const firebaseConfig = {
-  apiKey: "AIzaSyAabQ2FnNFI3RXUD8An_mHTuFbkxIlgtB0",
-  authDomain: "samecy.firebaseapp.com",
-  projectId: "samecy",
-  storageBucket: "samecy.firebasestorage.app",
-  messagingSenderId: "467058669987",
-  appId: "1:467058669987:web:ce59807c4b092525334216",
-  measurementId: "G-K1VSW2M7BV"
-};
-firebase.initializeApp(firebaseConfig);
-const db=firebase.firestore(); let myName="",myId="",currentChat=null,unsub=null;
-async function join(){
- myName=document.getElementById('name').value.trim();
- let email=document.getElementById('email').value.trim();
- if(!myName||!email) return alert('Enter name + email');
- await firebase.auth().signInAnonymously();
- myId=firebase.auth().currentUser.uid;
- await db.collection('users').doc(myId).set({name:myName,email:email,lastSeen:Date.now()});
- document.getElementById('login').style.display='none';
- document.getElementById('app').style.display='block';
- document.getElementById('me').innerText='You are: '+myName;
- loadUsers();
-}
-function loadUsers(){
- db.collection('users').onSnapshot(s=>{
-  let h=''; s.forEach(d=>{ if(d.id!==myId) h+=`<div class="user" onclick="openChat('${d.id}','${d.data().name}')">👤 ${d.data().name}</div>`; });
-  document.getElementById('users').innerHTML=h||'No other users yet. Share your link!';
- });
-}
-function openChat(uid,name){
- currentChat=[myId,uid].sort().join('_');
- document.getElementById('chatWith').innerText='Chat with '+name;
- if(unsub) unsub();
- unsub=db.collection('messages').where('chatId','==',currentChat).orderBy('time').onSnapshot(s=>{
-  let h=''; s.forEach(d=>{let m=d.data(); h+=`<div class="msg ${m.from===myId?'me':''}"><b>${m.name}:</b> ${m.text}</div>`;});
-  document.getElementById('msgs').innerHTML=h;
- });
-}
-async function send(){
- let t=document.getElementById('text').value.trim();
- if(!t||!currentChat) return alert('Select a person first!');
- await db.collection('messages').add({chatId:currentChat,from:myId,name:myName,text:t,time:Date.now()});
- document.getElementById('text').value='';
-}
+const firebaseConfig={apiKey:"AIzaSyAabQ2FnNFI3RXUD8An_mHTuFbkxIlgtB0",authDomain:"samecy.firebaseapp.com",projectId:"samecy",storageBucket:"samecy.firebasestorage.app",messagingSenderId:"467058669987",appId:"1:467058669987:web:ce59807c4b092525334216",measurementId:"G-K1VSW2M7BV"};
+firebase.initializeApp(firebaseConfig);const db=firebase.firestore();
+let myName="",myId="",currentChat=null,unsub=null,currentGroup=null,gunsub=null,deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;});
+function installApp(){if(deferredPrompt){deferredPrompt.prompt();}else{alert('On your phone: Tap Share (or 3 dots ⋮) > Add to Home Screen > Install. SAMECY will become an app on your phone!');}}
+function tab(id,btn){['feed','people','groups','chat','invite'].forEach(t=>document.getElementById('t-'+t).classList.add('hidden'));document.getElementById('t-'+id).classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.remove('on'));btn.classList.add('on');}
+async function join(){myName=document.getElementById('name').value.trim();let email=document.getElementById('email').value.trim();if(!myName||!email)return alert('Enter name + email');myId='user_'+Math.random().toString(36).slice(2,9)+Date.now();try{await db.collection('users').doc(myId).set({name:myName,email,country:document.getElementById('country').value,lastSeen:Date.now()});}catch(e){return alert('Firebase error: '+e.message);}document.getElementById('login').classList.add('hidden');document.getElementById('app').classList.remove('hidden');document.getElementById('meName').innerText='Hi, '+myName+' 🌍';loadUsers();loadFeed();loadGroups();}
+function loadUsers(){db.collection('users').onSnapshot(s=>{let h='';s.forEach(d=>{if(d.id!==myId){let u=d.data();h+=`<div class="user" onclick="openChat('${d.id}','${u.name}')"><b>👤 ${u.name}</b> <span class="small">${u.country||''}</span> — Chat →</div>`}});document.getElementById('users').innerHTML=h||'No people yet. Invite friends!';});}
+function openChat(uid,name){currentChat=[myId,uid].sort().join('_');tab('chat',document.querySelectorAll('nav button')[3]);document.getElementById('chatWith').innerText='Chat with '+name;if(unsub)unsub();unsub=db.collection('messages').where('chatId','==',currentChat).orderBy('time').onSnapshot(s=>{let h='';s.forEach(d=>{let m=d.data();h+=`<div class="msg ${m.from===myId?'me':''}"><b>${m.name}:</b> ${m.text}</div>`});document.getElementById('msgs').innerHTML=h;});}
+async function send(){let t=document.getElementById('text').value.trim();if(!t||!currentChat)return alert('Select a person first!');await db.collection('messages').add({chatId:currentChat,from:myId,name:myName,text:t,time:Date.now()});document.getElementById('text').value='';}
+async function post(){let t=document.getElementById('postText').value.trim();if(!t)return alert('Write something!');await db.collection('posts').add({name:myName,text:t,time:Date.now(),likes:0});document.getElementById('postText').value='';}
+function loadFeed(){db.collection('posts').orderBy('time','desc').onSnapshot(s=>{let h='';s.forEach(d=>{let p=d.data();h+=`<div class="card"><b>${p.name}</b><p>${p.text}</p><button onclick="like('${d.id}',${p.likes||0})">❤️ ${p.likes||0} Like</button></div>`});document.getElementById('feed').innerHTML=h||'No posts yet. Be first!';});}
+async function like(id,n){await db.collection('posts').doc(id).update({likes:n+1});}
+async function createGroup(){let n=document.getElementById('gname').value.trim();if(!n)return alert('Enter group name');await db.collection('groups').add({name:n,by:myName,time:Date.now()});document.getElementById('gname').value='';}
+function loadGroups(){db.collection('groups').orderBy('time','desc').onSnapshot(s=>{let h='';s.forEach(d=>{let g=d.data();h+=`<div class="card user" onclick="openGroup('${d.id}','${g.name}')"><b>👨‍👩‍👧 ${g.name}</b> <span class="small">by ${g.by}</span> — Join →</div>`});document.getElementById('groupList').innerHTML=h||'No groups yet. Create one!';});}
+function openGroup(id,name){currentGroup=id;document.getElementById('groupChat').classList.remove('hidden');document.getElementById('gTitle').innerText='Group: '+name;if(gunsub)gunsub();gunsub=db.collection('groupMessages').where('groupId','==',id).orderBy('time').onSnapshot(s=>{let h='';s.forEach(d=>{let m=d.data();h+=`<div class="msg ${m.from===myId?'me':''}"><b>${m.name}:</b> ${m.text}</div>`});document.getElementById('gMsgs').innerHTML=h;});}
+async function sendGroup(){let t=document.getElementById('gText').value.trim();if(!t||!currentGroup)return;await db.collection('groupMessages').add({groupId:currentGroup,from:myId,name:myName,text:t,time:Date.now()});document.getElementById('gText').value='';}
+function shareWA(){let url='https://aloosamuel380-blip.github.io/samecy/samecy-final/';window.open('https://wa.me/?text='+encodeURIComponent('Join me on SAMECY 🌍 Download App + Chat, Post, Groups! '+url));}
 </script></body></html>

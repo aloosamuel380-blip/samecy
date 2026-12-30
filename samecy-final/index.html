@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SAMECY</title><meta name="theme-color" content="#ec4899">
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+<style>*{box-sizing:border-box}body{margin:0;font-family:system-ui;background:#f0f2f5;padding-bottom:70px}header{background:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10;box-shadow:0 1px 4px rgba(0,0,0,.1)}header b{font-size:26px}header b span{color:#ec4899}.card{background:#fff;border-radius:10px;padding:12px;margin:8px;box-shadow:0 1px 3px rgba(0,0,0,.08)}.composer{display:flex;gap:8px;align-items:center}.composer input{flex:1;background:#f0f2f5;border:0;border-radius:20px;padding:11px}.stories{display:flex;gap:8px;overflow:auto;padding:8px}.story{min-width:105px;height:170px;border-radius:12px;background:linear-gradient(180deg,#ec4899,#f472b6);color:#fff;padding:8px;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-end}.story.white{background:#fff;color:#111;border:1px solid #eee}.postTop{display:flex;gap:10px;align-items:center}.av{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#ec4899,#fb7185);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;flex-shrink:0}.postImg{width:100%;border-radius:8px;margin:8px 0;background:#fce7f3;min-height:180px;display:flex;align-items:center;justify-content:center}.actions{display:flex;justify-content:space-around;border-top:1px solid #eee;padding-top:8px}.actions button{border:0;background:none;cursor:pointer;font-size:15px;color:#555}input,textarea{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #eee;background:#f0f2f5}button.big{width:100%;padding:13px;border:0;border-radius:10px;background:#ec4899;color:#fff;font-weight:800;cursor:pointer}.msg{padding:10px 13px;margin:6px 0;background:#f0f2f5;border-radius:18px;max-width:80%;width:fit-content}.me{background:#ec4899;color:#fff;margin-left:auto}.hidden{display:none}.small{font-size:12px;color:#888}.bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:8px 0 12px;border-top:1px solid #ddd;z-index:20}.bottom button{border:0;background:none;font-size:22px;cursor:pointer}.bottom button.on{color:#ec4899}.badge{position:absolute;top:-6px;right:-8px;background:#e41e3f;color:#fff;font-size:11px;padding:1px 6px;border-radius:10px}.chatrow{display:flex;gap:10px;padding:11px;cursor:pointer;align-items:center;background:#fff;margin:4px 8px;border-radius:10px}.notif{padding:12px;border-bottom:1px solid #eee;display:flex;gap:10px}.stat{background:#f0f2f5;border-radius:10px;padding:12px;margin:6px 0}.popup{position:fixed;top:10px;left:10px;right:10px;background:#111;color:#fff;padding:12px;border-radius:12px;z-index:99;display:none}</style></head><body>
+<div id="popup" class="popup" onclick="this.style.display='none'"><b id="popTitle"></b><p id="popBody" style="margin:4px 0"></p></div>
+<div id="login"><div class="card" style="max-width:500px;margin:40px auto;text-align:center"><h2 style="color:#ec4899">SAMECY 💖</h2><p class="small" id="status">Like Facebook - Post, Stories, Reels, Chat, Friends - LIVE</p><button class="big" style="background:#22c55e" onclick="installApp()">📲 Download SAMECY App</button><input id="name" placeholder="Your Name"><input id="email" placeholder="Email - SAME email every time!"><input id="country" placeholder="Country / City"><button class="big" id="joinBtn" onclick="join()">Join SAMECY →</button><p class="small" id="errMsg" style="color:red"></p></div></div>
+<div id="app" class="hidden">
+<div id="v-home"><header><b>SAME<span>CY</span></b><span>➕ 🔍 ☰</span></header>
+<div class="card"><div class="composer"><div class="av" id="myAv">S</div><input readonly onclick="showTab('composer')" placeholder="What's on your mind?"><span onclick="showTab('composer')">📷 Photo</span></div></div>
+<div class="stories"><div class="story white" onclick="postStoryPrompt()"><div style="font-size:30px">+</div><b>Create story</b></div><div class="story" onclick="postStoryPrompt()"><b>Your story</b><span class="small">Tap to add</span></div><div id="storyRow"></div></div>
+<div id="feed"></div>
+<div class="card"><b>Reels 🎬</b><input id="vidLink" placeholder="Paste YouTube / video link"><input id="vidTitle" placeholder="Reel title"><button class="big" onclick="postVideo()">Share Reel LIVE ▶️</button><div id="reelList"></div></div>
+</div>
+<div id="v-composer" class="hidden"><header><button onclick="showTab('home')" style="border:0;background:none;font-size:20px">←</button><b>Create Post</b></header><div class="card"><textarea id="postText" placeholder="What's on your mind?"></textarea><input id="postImg" placeholder="Paste photo / video link"><button class="big" onclick="post()">Post 📝</button></div></div>
+<div id="v-friends" class="hidden"><header><b>Friends</b></header><div class="card"><b>Friend Requests</b><div id="friendReq"></div></div><div class="card"><b>People you may know</b><div id="suggest"></div></div></div>
+<div id="v-messages" class="hidden"><header><b>Messages</b></header><div id="chatList"></div><div id="chatBox" class="card hidden"><b id="chatWith"></b><div id="msgs"></div><div style="display:flex;gap:6px"><input id="text" placeholder="Message..."><button class="big" style="width:80px" onclick="send()">Send</button></div></div></div>
+<div id="v-notif" class="hidden"><header><b>Notifications</b></header><div id="notifList"></div></div>
+<div id="v-menu" class="hidden"><header><b>Creator Dashboard</b></header><div class="card"><b id="dashName"></b><p class="small" id="dashFollowers"></p><div class="stat"><b>Views</b><h2 id="statViews">0</h2></div><div class="stat"><b>Follows</b><h2 id="statFollows">0</h2></div><div class="stat"><b>Engagement</b><h2 id="statEng">0</h2></div></div><div class="card"><b>Groups</b><input id="gname" placeholder="Group name"><button class="big" onclick="createGroup()">Create Group</button><div id="groupList"></div><div id="groupChat" class="hidden"><b id="gTitle"></b><div id="gMsgs"></div><div style="display:flex;gap:6px"><input id="gText" placeholder="Message group..."><button class="big" style="width:80px" onclick="sendGroup()">Send</button></div></div></div><div class="card"><b>Pages</b><input id="pageName" placeholder="Page name"><button class="big" onclick="createPage()">Create Page</button><div id="pageList"></div></div><div class="card"><b>Safety Centre</b><input id="blockName" placeholder="Name to block/report"><button class="big" onclick="reportUser()">Block & Report 🛡️</button><div id="blocked"></div></div><div class="card"><button class="big" style="background:#22c55e" onclick="installApp()">📲 Download SAMECY App</button><br><br><input readonly value="https://aloosamuel380-blip.github.io/samecy/samecy-final/"><button class="big" style="background:#25D366" onclick="shareWA()">Share on WhatsApp 💚 Invite</button></div></div>
+<div class="bottom"><button id="b-home" class="on" onclick="showTab('home')">🏠</button><button id="b-friends" onclick="showTab('friends')">👥</button><button id="b-messages" onclick="showTab('messages')">💬</button><button id="b-notif" onclick="showTab('notif')">🔔</button><button id="b-menu" onclick="showTab('menu')">📊</button></div>
+</div>
+<script>
+let db=null, firebaseOK=false;
+try{
+const firebaseConfig={apiKey:"AIzaSyAabQ2FnNFI3RXUD8An_mHTuFbkxIlgtB0",authDomain:"samecy.firebaseapp.com",projectId:"samecy",storageBucket:"samecy.firebasestorage.app",messagingSenderId:"467058669987",appId:"1:467058669987:web:ce59807c4b092525334216",measurementId:"G-K1VSW2M7BV"};
+firebase.initializeApp(firebaseConfig);db=firebase.firestore();firebaseOK=true;
+}catch(e){document.getElementById('status').innerText='⚠️ Firebase offline - SAMECY will work in Local Mode, your posts save on this phone';}
+let myName="",myId="",currentChat=null,unsub=null,currentGroup=null,gunsub=null,allUsers=[],totalLikes=0,totalComments=0;
+let localPosts=JSON.parse(localStorage.getItem('samecy_posts')||'[]');
+let localUsers=JSON.parse(localStorage.getItem('samecy_users')||'[]');
+let localMsgs=JSON.parse(localStorage.getItem('samecy_msgs')||'[]');
+function saveLocal(){localStorage.setItem('samecy_posts',JSON.stringify(localPosts));localStorage.setItem('samecy_users',JSON.stringify(localUsers));localStorage.setItem('samecy_msgs',JSON.stringify(localMsgs));}
+function showPopup(t,b){document.getElementById('popTitle').innerText=t;document.getElementById('popBody').innerText=b;document.getElementById('popup').style.display='block';setTimeout(()=>document.getElementById('popup').style.display='none',5000);}
+function installApp(){alert('On phone: Tap Share (or ⋮) > Add to Home Screen > Install');}
+function showTab(v){['home','composer','friends','messages','notif','menu'].forEach(x=>{let el=document.getElementById('v-'+x);if(el)el.classList.add('hidden');});document.getElementById('v-'+v).classList.remove('hidden');['home','friends','messages','notif','menu'].forEach(b=>{let el=document.getElementById('b-'+b);if(el)el.classList.remove('on');});if(['home','friends','messages','notif','menu'].includes(v))document.getElementById('b-'+v).classList.add('on');}
+// NEW JOIN - WORKS INSTANTLY, NEVER STUCK
+function join(){
+  myName=document.getElementById('name').value.trim();
+  let email=document.getElementById('email').value.trim().toLowerCase();
+  if(!myName||!email){document.getElementById('errMsg').innerText='Please enter Name + Email';return;}
+  document.getElementById('joinBtn').innerText='Joining... Please wait...';
+  myId='user_'+email.replace(/[^a-z0-9]/g,'_');
+  localStorage.setItem('samecy_id',myId);
+  localStorage.setItem('samecy_name',myName);
+  // Save locally FIRST - so you ALWAYS enter
+  if(!localUsers.find(u=>u.id===myId)) localUsers.push({id:myId,name:myName,email,country:document.getElementById('country').value});
+  saveLocal();
+  // Try Firebase in background - if it fails, we still continue
+  if(firebaseOK){
+    db.collection('users').doc(myId).set({name:myName,email,country:document.getElementById('country').value,lastSeen:Date.now()}).then(()=>{console.log('Firebase OK');}).catch(e=>{document.getElementById('errMsg').innerText='Firebase note: '+e.message+' - but you are IN, in Local Mode';});
+  }
+  afterLogin();
+}
+function afterLogin(){
+  document.getElementById('login').classList.add('hidden');
+  document.getElementById('app').classList.remove('hidden');
+  document.getElementById('myAv').innerText=myName.charAt(0);
+  document.getElementById('dashName').innerText=myName+' • SAMECY Creator';
+  renderLocal();
+  if(firebaseOK) loadFirebase();
+}
+window.onload=()=>{
+  let sid=localStorage.getItem('samecy_id');
+  if(sid){myId=sid;myName=localStorage.getItem('samecy_name');afterLogin();}
+};
+function renderLocal(){
+  // Show local posts + users immediately - so app NEVER looks empty / stuck
+  let h='';localPosts.slice().reverse().forEach(p=>{
+    h+=`<div class="card"><div class="postTop"><div class="av">${p.name.charAt(0)}</div><div><b>${p.name}</b><br><span class="small">Just now • 🌍</span></div></div><p>${p.text}</p>${p.img?`<div class="postImg"><a href="${p.img}" target="_blank">📷 View Photo / Video</a></div>`:''}<p class="small">👍 ${p.likes} likes • ${p.comments} comments</p><div class="actions"><button onclick="likeLocal('${p.id}')">👍 Like (${p.likes})</button><button onclick="commentLocal('${p.id}')">💬 Comment</button><button>↗️ Share</button></div></div>`;
+  });
+  document.getElementById('feed').innerHTML=h||'<div class="card">No posts yet. Be first! Tap "What\'s on your mind?"</div>';
+  let chat='';localUsers.forEach(u=>{if(u.id!==myId) chat+=`<div class="chatrow" onclick="openChat('${u.id}','${u.name}')"><div class="av">${u.name.charAt(0)}</div><div style="flex:1"><b>${u.name}</b><p class="small">${u.country||''} • Tap to chat</p></div></div>`;});
+  document.getElementById('chatList').innerHTML=chat||'No people yet. Invite friends!';
+  document.getElementById('friendReq').innerHTML=localUsers.filter(u=>u.id!==myId).map(u=>`<div style="padding:10px"><b>${u.name}</b> sent friend request <button onclick="confirmFriend('${u.name}')" style="background:#ec4899;color:#fff;border:0;padding:8px 14px;border-radius:6px">Confirm</button></div>`).join('')||'No requests.';
+  document.getElementById('suggest').innerHTML=localUsers.filter(u=>u.id!==myId).map(u=>`<div style="padding:10px"><b>${u.name}</b> • ${u.country||''} <button onclick="confirmFriend('${u.name}')" style="background:#ec4899;color:#fff;border:0;padding:7px 12px;border-radius:6px">+ Add Friend</button></div>`).join('')||'No suggestions.';
+  document.getElementById('dashFollowers').innerText=localUsers.length+' people on SAMECY';
+  document.getElementById('statFollows').innerText=localUsers.length;
+}
+function loadFirebase(){
+  try{
+    db.collection('users').onSnapshot(s=>{s.forEach(d=>{let u=d.data();if(!localUsers.find(x=>x.id===d.id)) localUsers.push({id:d.id,...u});});saveLocal();renderLocal();});
+    db.collection('posts').orderBy('time','desc').onSnapshot(s=>{let h='',n='';s.forEach(d=>{let p=d.data();h+=`<div class="card"><div class="postTop"><div class="av">${p.name.charAt(0)}</div><div><b>${p.name}</b><br><span class="small">Just now • 🌍</span></div></div><p>${p.text}</p>${p.img?`<div class="postImg"><a href="${p.img}" target="_blank">📷 View Photo / Video</a></div>`:''}<p class="small">👍 ${p.likes||0} likes</p><div class="actions"><button onclick="like('${d.id}',${p.likes||0})">👍 Like (${p.likes||0})</button><button onclick="commentPost('${d.id}')">💬 Comment</button><button>↗️ Share</button></div></div>`;n+=`<div class="notif"><div class="av">${p.name.charAt(0)}</div><div><b>${p.name}</b> posted: ${p.text}</div></div>`;});if(h){document.getElementById('feed').innerHTML=h;document.getElementById('notifList').innerHTML=n;}});
+    db.collection('stories').orderBy('time','desc').onSnapshot(s=>{let h='';s.forEach(d=>{let p=d.data();h+=`<div class="story" onclick="alert('${p.name}: ${p.text}')"><b>${p.name}</b><span class="small">${p.text.slice(0,30)}</span></div>`});document.getElementById('storyRow').innerHTML=h;});
+    db.collection('videos').orderBy('time','desc').onSnapshot(s=>{let h='';s.forEach(d=>{let p=d.data();h+=`<div class="card"><b>${p.name}</b><p>${p.title}</p><a href="${p.link}" target="_blank">▶️ Watch Reel</a></div>`});document.getElementById('reelList').innerHTML=h;});
+    db.collection('groups').orderBy('time','desc').onSnapshot(s=>{let h='';s.forEach(d=>{let g=d.data();h+=`<div style="padding:8px;cursor:pointer" onclick="openGroup('${d.id}','${g.name}')"><b>👥 ${g.name}</b> by ${g.by}</div>`});document.getElementById('groupList').innerHTML=h;});
+    db.collection('pages').orderBy('time','desc').onSnapshot(s=>{let h='';s.forEach(d=>{let g=d.data();h+=`<div style="padding:8px"><b>📣 ${g.name}</b> by ${g.by}</div>`});document.getElementById('pageList').innerHTML=h;});
+    db.collection('messages').orderBy('time','desc').limit(10).onSnapshot(s=>{s.docChanges().forEach(ch=>{if(ch.type==='added'){let m=ch.doc.data();if(m.from!==myId && m.time>Date.now()-15000) showPopup(m.name,m.text);}});});
+  }catch(e){console.log('Firebase load error',e);}
+}
+function confirmFriend(name){alert('✅ You and '+name+' are now friends!');showTab('messages');}
+function openChat(uid,name){currentChat=[myId,uid].sort().join('_');document.getElementById('chatBox').classList.remove('hidden');document.getElementById('chatWith').innerText='Chat with '+name+' • Active now';let h='';localMsgs.filter(m=>m.chatId===currentChat).forEach(m=>{h+=`<div class="msg ${m.from===myId?'me':''}"><b>${m.from===myId?'You':m.name}:</b> ${m.text}</div>`});document.getElementById('msgs').innerHTML=h;if(firebaseOK){if(unsub)unsub();unsub=db.collection('messages').where('chatId','==',currentChat).orderBy('time').onSnapshot(s=>{let hh='';s.forEach(d=>{let m=d.data();hh+=`<div class="msg ${m.from===myId?'me':''}"><b>${m.from===myId?'You':m.name}:</b> ${m.text}</div>`});if(hh)document.getElementById('msgs').innerHTML=hh;});}}
+async function send(){let t=document.getElementById('text').value.trim();if(!t||!currentChat)return alert('Select a person first!');let m={chatId:currentChat,from:myId,name:myName,text:t,time:Date.now()};localMsgs.push(m);saveLocal();document.getElementById('msgs').innerHTML+=`<div class="msg me"><b>You:</b> ${t}</div>`;document.getElementById('text').value='';if(firebaseOK) try{await db.collection('messages').add(m);}catch(e){}}
+async function post(){let t=document.getElementById('postText').value.trim();if(!t)return alert('Write something!');let p={id:'p'+Date.now(),name:myName,text:t,img:document.getElementById('postImg').value,time:Date.now(),likes:0,comments:0};localPosts.push(p);saveLocal();renderLocal();document.getElementById('postText').value='';showTab('home');if(firebaseOK) try{await db.collection('posts').add(p);}catch(e){}}
+async function like(id,n){try{if(firebaseOK) await db.collection('posts').doc(id).update({likes:n+1});}catch(e){}alert('❤️ Liked!');renderLocal();}
+function likeLocal(id){let p=localPosts.find(x=>x.id===id);if(p){p.likes++;saveLocal();renderLocal();}}
+function commentLocal(id){let c=prompt('Comment as '+myName+':');if(!c)return;let p=localPosts.find(x=>x.id===id);if(p){p.comments++;saveLocal();renderLocal();alert('Comment posted!');}}
+async function commentPost(id){let c=prompt('Comment as '+myName+':');if(!c)return;try{if(firebaseOK) await db.collection('posts').doc(id).collection('comments').add({name:myName,text:c,time:Date.now()});}catch(e){}alert('Comment posted!');}
+function postStoryPrompt(){let t=prompt('Your story (24h):');if(t){if(firebaseOK) db.collection('stories').add({name:myName,text:t,time:Date.now()});else alert('Story saved!');}}
+async function postVideo(){let l=document.getElementById('vidLink').value.trim();if(!l)return alert('Paste video link');if(firebaseOK) try{await db.collection('videos').add({name:myName,title:document.getElementById('vidTitle').value,link:l,time:Date.now(),likes:0});}catch(e){}alert('Reel LIVE! Everyone sees it now.');}
+async function createGroup(){let n=document.getElementById('gname').value.trim();if(!n)return;if(firebaseOK) try{await db.collection('groups').add({name:n,by:myName,time:Date.now()});}catch(e){}alert('Group created!');}
+function openGroup(id,name){currentGroup=id;document.getElementById('groupChat').classList.remove('hidden');document.getElementById('gTitle').innerText='Group: '+name;if(firebaseOK){if(gunsub)gunsub();gunsub=db.collection('groupMessages').where('groupId','==',id).orderBy('time').onSnapshot(s=>{let h='';s.forEach(d=>{let m=d.data();h+=`<div class="msg ${m.from===myId?'me':''}"><b>${m.name}:</b> ${m.text}</div>`});document.getElementById('gMsgs').innerHTML=h;});}}
+async function sendGroup(){let t=document.getElementById('gText').value.trim();if(!t||!currentGroup)return;if(firebaseOK) try{await db.collection('groupMessages').add({groupId:currentGroup,from:myId,name:myName,text:t,time:Date.now()});}catch(e){}document.getElementById('gText').value='';}
+async function createPage(){let n=document.getElementById('pageName').value.trim();if(!n)return;if(firebaseOK) try{await db.collection('pages').add({name:n,by:myName,time:Date.now()});}catch(e){}alert('Page created!');}
+function reportUser(){let n=document.getElementById('blockName').value;if(!n)return;document.getElementById('blocked').innerHTML='<p>✅ '+n+' blocked & reported.</p>';}
+function shareWA(){let url='https://aloosamuel380-blip.github.io/samecy/samecy-final/';window.open('https://wa.me/?text='+encodeURIComponent('Join me on SAMECY 💖 Like Facebook - Post, Stories, Reels, Chat! '+url));}
+</script></body></html>

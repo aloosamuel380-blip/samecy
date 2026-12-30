@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAMECY - Connect With Everyone</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23e91e8c'/><text x='50' y='65' font-size='35' text-anchor='middle' fill='white' font-family='Arial' font-weight='900'>S&R</text></svg>">
+<meta name="theme-color" content="#e91e8c">
+<style>
+*{box-sizing:border-box}body{font-family:Arial,sans-serif;background:#f0f2f5;margin:0;color:#222}
+.header{background:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:20;box-shadow:0 2px 8px #ddd}
+.logo{display:flex;align-items:center;gap:10px;font-size:23px;font-weight:900;color:#e91e8c}
+.badge{width:46px;height:46px;border-radius:13px;background:linear-gradient(135deg,#e91e8c,#7b1fa2);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:17px;flex-shrink:0}
+.hero-badge{width:92px;height:92px;border-radius:22px;background:#fff;color:#e91e8c;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:32px;border:3px solid #fff;margin:0 auto;box-shadow:0 4px 15px rgba(0,0,0,.2)}
+.search{background:#f0f2f5;padding:9px 14px;border-radius:20px;color:#666;font-size:14px}
+.nav button{border:none;background:#ffe0f0;padding:9px 11px;border-radius:20px;cursor:pointer;font-weight:bold}
+.hero{background:linear-gradient(135deg,#e91e8c,#7b1fa2);color:#fff;text-align:center;padding:24px 14px}
+.hero h1{margin:10px 0 4px;font-size:32px}.hero p{margin:0;opacity:.92}
+.stories{display:flex;gap:10px;overflow-x:auto;padding:12px}
+.story{min-width:95px;height:150px;border-radius:15px;color:#fff;padding:10px;display:flex;align-items:flex-end;font-weight:bold;cursor:pointer}
+.container{max-width:620px;margin:0 auto;padding:0 12px 50px}
+.card{background:#fff;padding:16px;border-radius:16px;margin-top:14px;box-shadow:0 1px 5px #ccc}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mini{background:#f8f8f8;padding:14px;border-radius:12px;cursor:pointer}
+.mini b{font-size:15px}.mini p{font-size:13px;color:#666;margin:4px 0 0}
+.post{background:#fff;padding:15px;border-radius:16px;margin-top:14px;box-shadow:0 1px 5px #ccc}
+.post img,.post video{width:100%;max-height:280px;object-fit:cover;border-radius:12px;margin-top:10px;display:block}
+.avatar{width:45px;height:45px;border-radius:50%;background:linear-gradient(135deg,#e91e8c,#7b1fa2);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:900;flex-shrink:0}
+button{border:none;background:#ffe0f0;padding:9px 14px;border-radius:20px;cursor:pointer;font-weight:bold}
+.btn-main{background:#e91e8c!important;color:#fff!important;width:100%;padding:13px;font-size:16px}
+input,textarea,select{width:100%;padding:12px;border-radius:14px;border:1px solid #ddd;margin-top:8px;font-family:Arial}
+.hidden{display:none}
+.notif{background:#fff3cd;padding:11px;border-radius:10px;margin:6px 0}
+.friend{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #eee;gap:10px}
+.footer{text-align:center;color:#888;font-size:13px;padding:20px}
+.login-wrap{max-width:430px;margin:35px auto;padding:0 15px;text-align:center}
+.login-card{background:#fff;padding:24px;border-radius:20px;box-shadow:0 5px 20px #ccc}
+.tab{display:flex;gap:8px;margin-top:12px}.tab button{flex:1}
+</style>
+</head>
+<body>
+
+<!-- LOGIN / SIGNUP -->
+<div id="loginPage"><div class="login-wrap"><div class="hero-badge">S&R</div><h1 style="color:#e91e8c;margin:10px 0 0">SAMECY</h1><p>Connect With Everyone • S & R • Kenya 🇰🇪</p><div class="login-card"><h2 id="loginTitle">Welcome Back 👋</h2><input id="userName" placeholder="Full Name"><input id="userEmail" placeholder="Email or Phone"><input id="userPass" type="password" placeholder="Password"><button class="btn-main" onclick="login()">Continue to SAMECY →</button><p style="font-size:13px">New here? <a href="#" onclick="toggleSignup();return false" id="toggleLink">Create Account</a></p><p id="loginMsg" style="color:#e91e8c;font-weight:bold"></p></div><p style="font-size:12px;color:#888">Safe • Free • Made in Kenya<br>By continuing you agree to SAMECY Safety Centre</p></div></div>
+
+<!-- APP -->
+<div id="mainApp" class="hidden">
+<div class="header"><div class="logo"><div class="badge">S&R</div> SAMECY</div><div class="search">🔍 Search...</div><div class="nav"><button onclick="show('home')">🏠</button><button onclick="show('chat')">💬</button><button onclick="show('notifs')">🔔</button><button onclick="show('profile')">👤</button><button onclick="logout()">🚪</button></div></div>
+
+<div id="home">
+<div class="hero"><div class="hero-badge">S&R</div><h1>SAMECY</h1><p>Hi <span id="helloName">Samuel</span>! • S & R • Langata Rongai, Kenya 🇰🇪</p><br><button onclick="installApp()" style="background:#fff;color:#e91e8c">📲 Install SAMECY App</button></div>
+<div class="stories"><div class="story" style="background:linear-gradient(#e91e8c,#ff6b9d)" onclick="addStory()">➕<br>Your Story</div><div class="story" style="background:linear-gradient(#2196F3,#00BCD4)">Jane<br>🌤️ Rongai</div><div class="story" style="background:linear-gradient(#FF9800,#FFC107)">Kevin<br>⚽ Game</div><div class="story" style="background:linear-gradient(#4CAF50,#8BC34A)">Mary<br>🍲 Cooking</div><div class="story" style="background:linear-gradient(#9C27B0,#E91E63)">Alex<br>🎵 Music</div></div>
+<div class="container">
+<div class="card"><b>✍️ Create Post</b><textarea id="newPost" placeholder="What's on your mind?"></textarea><div class="tab"><button onclick="document.getElementById('photoInput').click()">📸 Photo</button><button onclick="document.getElementById('videoInput').click()">🎥 Video</button><button onclick="goLive()">📹 Go Live</button></div><input type="file" id="photoInput" accept="image/*" class="hidden" onchange="previewMedia(event,'image')"><input type="file" id="videoInput" accept="video/*" class="hidden" onchange="previewMedia(event,'video')"><img id="photoPreview" class="hidden" style="width:100%;max-height:200px;object-fit:cover;border-radius:12px;margin-top:10px"><video id="videoPreview" class="hidden" controls style="width:100%;max-height:200px;border-radius:12px;margin-top:10px"></video><br><button class="btn-main" onclick="addPost()">Post to SAMECY →</button></div>
+
+<div class="card"><b>🌍 SAMECY — ALL Social Activities</b><div class="grid" style="margin-top:12px">
+<div class="mini" onclick="show('home')"><b>🏠 Home Feed</b><p>Posts, photos, videos</p></div>
+<div class="mini" onclick="show('profile')"><b>👤 Profile</b><p>Your page, bio, photos</p></div>
+<div class="mini" onclick="show('chat')"><b>💬 Messages</b><p>Private chats, calls</p></div>
+<div class="mini" onclick="alert('Tap ❤️ on any post!')"><b>❤️ Reactions</b><p>Like, Love, Comment, Share</p></div>
+<div class="mini" onclick="show('friends')"><b>👥 Friends</b><p>Requests & followers</p></div>
+<div class="mini" onclick="show('videos')"><b>▶️ Videos / Reels</b><p>Short videos, creators</p></div>
+<div class="mini" onclick="alert('Stories last 24 hours')"><b>🕐 Stories</b><p>24h updates</p></div>
+<div class="mini" onclick="show('groups')"><b>👥 Groups</b><p>Communities</p></div>
+<div class="mini" onclick="show('pages')"><b>📡 Pages</b><p>Creators & business</p></div>
+<div class="mini" onclick="show('notifs')"><b>🔔 Notifications</b><p>Alerts, likes, comments</p></div>
+<div class="mini" onclick="show('discover')"><b>🔍 Discovery</b><p>Find people & trends</p></div>
+<div class="mini" onclick="show('safety')"><b>🛡️ Safety Centre</b><p>Block, Report, Help</p></div>
+<div class="mini" onclick="show('market')"><b>🛒 Marketplace</b><p>Buy & sell in Rongai</p></div>
+<div class="mini" onclick="show('events')"><b>📅 Events</b><p>Parties, church, games</p></div>
+<div class="mini" onclick="goLive()"><b>📹 Live</b><p>Go live to friends</p></div>
+<div class="mini" onclick="show('jobs')"><b>💼 Jobs</b><p>Work & opportunities</p></div>
+</div></div>
+
+<div id="feed">
+<div class="post"><span class="avatar">S&R</span> <b>Samuel Aloo</b> • Founder • Rongai<br><p>Welcome to SAMECY! I built this myself from Rongai! This is Kenya's own social media 🔥</p><div style="background:linear-gradient(135deg,#e91e8c,#7b1fa2);color:#fff;text-align:center;padding:35px 10px;border-radius:12px;font-size:26px;font-weight:900">S & R • SAMECY</div><br><button onclick="like(this)">❤️ Like <span>128</span></button> <button onclick="comment(this)">💬 Comment</button> <button onclick="alert('Shared to your timeline!')">↗️ Share</button></div>
+<div class="post"><span class="avatar" style="background:#2196F3">J</span> <b>Jane from Rongai</b><p>Beautiful day in Langata! Who is coming to the market? 🌤️</p><button onclick="like(this)">❤️ Like <span>24</span></button> <button onclick="comment(this)">💬 Comment</button></div>
+</div>
+<div class="footer">SAMECY © 2026 • S & R • Langata Rongai, Kenya<br>Made with ❤️ by Samuel Aloo • v5 Final • Installable PWA</div>
+</div>
+</div>
+
+<div id="chat" class="hidden"><div class="container"><div class="card"><h2>💬 Messages</h2><div id="chatBox"><div style="background:#ffe0f0;padding:10px;border-radius:10px;margin:5px 0"><b>Jane:</b> SAMECY looks amazing!</div><div style="background:#e8f0fe;padding:10px;border-radius:10px;margin:5px 0"><b>You:</b> Thanks! I built it myself 💪</div></div><input id="chatInput" placeholder="Type a message..." onkeydown="if(event.key==='Enter') sendChat()"><br><br><button class="btn-main" onclick="sendChat()">Send Message</button> <br><br><button onclick="alert('Voice call starting... 📞')">📞 Voice Call</button> <button onclick="alert('Video call starting... 📹')">📹 Video Call</button><br><br><button onclick="show('home')">← Home</button></div></div></div>
+<div id="profile" class="hidden"><div class="container"><div class="card" style="text-align:center"><span class="avatar" style="width:100px;height:100px;font-size:28px">S&R</span><h2 id="profileName">Samuel Aloo</h2><p>📍 Langata Rongai, Kenya<br>💻 Founder & CEO of SAMECY<br>🔥 Building Kenya's own social media</p><p><b>120</b> Friends • <b>45</b> Posts • <b>300</b> Followers</p><input id="bioInput" placeholder="Write your bio..."><br><button onclick="alert('Profile saved!')">Save Profile</button> <button onclick="show('home')">← Home</button></div></div></div>
+<div id="friends" class="hidden"><div class="container"><div class="card"><h2>👥 Friends</h2><div class="friend"><span><b>Jane Wanjiru</b> • Rongai</span><button onclick="this.innerText='✅ Friends'">Add Friend</button></div><div class="friend"><span><b>Kevin Otieno</b> • Nairobi</span><button onclick="this.innerText='✅ Friends'">Add Friend</button></div><div class="friend"><span><b>Mary Achieng</b> • Langata</span><button onclick="this.innerText='✅ Friends'">Add Friend</button></div><br><button onclick="show('home')">← Home</button></div></div></div>
+<div id="notifs" class="hidden"><div class="container"><div class="card"><h2>🔔 Notifications</h2><div class="notif">❤️ Jane liked your post</div><div class="notif">💬 Kevin commented: "Amazing app!"</div><div class="notif">👥 Mary sent a friend request</div><br><button onclick="show('home')">← Home</button></div></div></div>
+<div id="videos" class="hidden"><div class="container"><div class="card"><h2>▶️ Videos / Reels</h2><div class="post"><b>Kevin • ⚽ Football</b><p>Best goal in Rongai! ⚽</p><div style="background:#222;color:#fff;text-align:center;padding:50px 10px;border-radius:12px">▶️ VIDEO PLAYER</div><button onclick="like(this)">❤️ Like <span>45</span></button></div><br><button onclick="show('home')">← Home</button></div></div></div>
+<div id="groups" class="hidden"><div class="container"><div class="card"><h2>👥 Groups</h2><div class="friend"><span><b>Rongai Market Sellers</b> • 1.2k members</span><button onclick="this.innerText='✅ Joined'">Join</button></div><div class="friend"><span><b>Kenya Football Fans</b> • 5k members</span><button onclick="this.innerText='✅ Joined'">Join</button></div><div class="friend"><span><b>Langata Youth</b> • 800 members</span><button onclick="this.innerText='✅ Joined'">Join</button></div><br><button onclick="show('home')">← Home</button></div></div></div>
+<div id="pages" class="hidden"><div class="container"><div class="card"><h2>📡 Pages</h2><div class="friend"><span><b>SAMECY Official</b> • 10k followers</span><button onclick="this.innerText='✅ Followed'">Follow</button></div><div class="friend"><span><b>Rongai News</b> • 3k followers</span><button onclick="this.innerText='✅ Followed'">Follow</button></div><br><button onclick="show('home')">← Home</button></div></div></div>
+<div id="discover" class="hidden"><div class="container"><div class="card"><h2>🔍 Discovery</h2><input placeholder="Search people, posts, groups..." onkeydown="if(event.key==='Enter') alert('Searching SAMECY...')"><p>🔥 Trending: #Rongai #Kenya #SAMECY #Football</p><p>👥 People near you: Jane, Kevin, Mary</p><br><button onclick="show('home')">← Home</button></div></div></div>
+<div id="safety" class="hidden"><div class="container"><div class="card"><h2>🛡️ Safety Centre</h2><p>Your safety comes first.</p><button onclick="alert('User blocked!')">🚫 Block User</button> <button onclick="alert('Report sent to SAMECY team!')">🚨 Report</button><br><br><p>📞 Need help? Contact SAMECY Support<br>📧 samecy.help@gmail.com</p><br><button onclick="show('home')">← Home</button></div></div></div>
+<div id="market" class="hidden"><div class="container"><div class="card"><h2>🛒 Marketplace</h2><div class="friend"><span><b>iPhone 12 • KSh 35,000</b> • Rongai</span><button onclick="alert('Message seller!')">Buy</button></div><div class="friend"><span><b>2-Bed House • KSh 15,000/mo</b> • Langata</span><button onclick="alert('Message seller!')">View</button></div><div class="friend"><span><b>Football Boots • KSh 2,500</b> • Nairobi</span><button onclick="alert('Message seller!')">Buy</button></div><br><button onclick="alert('Listing created!')">+ Sell Something</button> <button onclick="show('home')">← Home</button></div></div></div>
+<div id="events" class="hidden"><div class="container"><div class="card"><h2>📅 Events</h2><div class="friend"><span><b>Rongai Youth Party • Sat 6PM</b></span><button onclick="this.innerText='✅ Going'">Going?</button></div><div class="friend"><span><b>Church Service • Sun 10AM</b></span><button onclick="this.innerText='✅ Going'">Going?</button></div><div class="friend"><span><b>Football Match • Sun 3PM</b></span><button onclick="this.innerText='✅ Going'">Going?</button></div><br><button onclick="show('home')">← Home</button></div></div></div>
+<div id="jobs" class="hidden"><div class="container"><div class="card"><h2>💼 Jobs</h2><div class="friend"><span><b>Shop Attendant • Rongai • KSh 15k</b></span><button onclick="alert('Applied!')">Apply</button></div><div class="friend"><span><b>Delivery Rider • Nairobi • KSh 20k</b></span><button onclick="alert('Applied!')">Apply</button></div><br><button onclick="show('home')">← Home</button></div></div></div>
+</div>
+
+<script>
+let deferredPrompt=null, mediaData='', mediaType='image', isSignup=false;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;});
+function installApp(){if(deferredPrompt)deferredPrompt.prompt();else alert('To install:\nPhone: Share → Add to Home Screen\nLaptop: Click Install icon in address bar');}
+function toggleSignup(){isSignup=!isSignup;document.getElementById('loginTitle').innerText=isSignup?'Create Account ✨':'Welcome Back 👋';document.getElementById('toggleLink').innerText=isSignup?'Login instead':'Create Account';}
+function login(){let n=document.getElementById('userName').value.trim();let e=document.getElementById('userEmail').value.trim();if(!n||!e){document.getElementById('loginMsg').innerText='Please enter Name + Email!';return;}localStorage.setItem('samecy_user',n);document.getElementById('helloName').innerText=n;document.getElementById('profileName').innerText=n;document.getElementById('loginPage').classList.add('hidden');document.getElementById('mainApp').classList.remove('hidden');}
+function logout(){document.getElementById('mainApp').classList.add('hidden');document.getElementById('loginPage').classList.remove('hidden');}
+function show(id){['home','chat','profile','friends','notifs','videos','groups','pages','discover','safety','market','events','jobs'].forEach(x=>document.getElementById(x).classList.add('hidden'));document.getElementById(id).classList.remove('hidden');window.scrollTo(0,0);}
+function like(b){let s=b.querySelector('span');s.innerText=parseInt(s.innerText)+1;}
+function comment(b){let c=prompt('Write your comment:');if(c)alert('Comment posted: '+c);}
+function addStory(){alert('Story added! It will last 24 hours 🕐');}
+function goLive(){alert('You are LIVE on SAMECY! 📹 Your friends can watch now.');}
+function previewMedia(e,type){let f=e.target.files[0];if(!f)return;mediaType=type;let r=new FileReader();r.onload=function(ev){mediaData=ev.target.result;if(type==='image'){let p=document.getElementById('photoPreview');p.src=mediaData;p.classList.remove('hidden');}else{let v=document.getElementById('videoPreview');v.src=mediaData;v.classList.remove('hidden');}};r.readAsDataURL(f);}
+function addPost(){let t=document.getElementById('newPost').value;let n=localStorage.getItem('samecy_user')||'Samuel Aloo';if(!t&&!mediaData)return alert('Type something or add photo/video!');let d=document.createElement('div');d.className='post';let m='';if(mediaData){m=mediaType==='image'?'<img src="'+mediaData+'">':'<video src="'+mediaData+'" controls></video>';}d.innerHTML='<span class="avatar">S&R</span> <b>'+n+'</b><p>'+t+'</p>'+m+'<br><button onclick="like(this)">❤️ Like <span>0</span></button> <button onclick="comment(this)">💬 Comment</button> <button onclick="alert(\'Shared!\')">↗️ Share</button>';document.getElementById('feed').prepend(d);document.getElementById('newPost').value='';mediaData='';document.getElementById('photoPreview').classList.add('hidden');document.getElementById('videoPreview').classList.add('hidden');document.getElementById('photoInput').value='';document.getElementById('videoInput').value='';alert('Posted to SAMECY! 🎉');}
+function sendChat(){let i=document.getElementById('chatInput');if(!i.value)return;let d=document.createElement('div');d.style.cssText='background:#e8f0fe;padding:10px;border-radius:10px;margin:5px 0';d.innerHTML='<b>You:</b> '+i.value;document.getElementById('chatBox').appendChild(d);i.value='';}
+</script>
+</body>
+</html>
